@@ -116,10 +116,10 @@ class Installer:
         self.omop_schema_file: str
         self.postgres_host_port: int = 5432
         self.server_name: str
-        self.server_scheme: str
         self.ssl_cert_name: str
         self.superuser_account: str
         self.superuser_initial_password: str
+        self.webapp_baseurl: str
 
         self.first_bluegenes_host_port = 55000
         self.bin_dir = os.path.dirname(os.path.realpath(__file__))
@@ -222,10 +222,10 @@ class Installer:
             "omop_data_dir",
             "omop_schema_file",
             "server_name",
-            "server_scheme",
             "ssl_cert_name",
             "superuser_account",
             "superuser_initial_password",
+            "webapp_baseurl",
         ]
 
         for field_name in string_fields:
@@ -543,7 +543,7 @@ class Installer:
             "im_mine_title": mine_name.title(),
             "im_superuser_account": self.superuser_account,
             "im_superuser_initial_password": self.superuser_initial_password,
-            "im_webapp_baseurl": f"{self.server_scheme}://{self.server_name}",
+            "im_webapp_baseurl": f"{self.webapp_baseurl}",
         }
 
         replacement_dict["im_debug"] = (
