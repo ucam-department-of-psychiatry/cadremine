@@ -19,7 +19,7 @@
             AuthLDAPSubGroupClass group
 
             <RequireAny>
-                Require ldap-group @@ldap_group@@
+                @@ldap_groups@@
                 Require env intermine_token_request
                 Require ip @@bitfount_ip@@
             </RequireAny>

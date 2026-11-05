@@ -108,7 +108,7 @@ class Installer:
         self.gradle_dir: str
         self.intermine_dir: str
         self.ldap_bind_dn: str
-        self.ldap_group: str
+        self.ldap_groups: list[str]
         self.ldap_url: str
         self.offline: bool
         self.nexus_host_port: int
@@ -218,7 +218,6 @@ class Installer:
             "intermine_dir",
             "ldap_bind_dn",
             "ldap_url",
-            "ldap_group",
             "omop_data_dir",
             "omop_schema_file",
             "server_name",
@@ -235,6 +234,7 @@ class Installer:
         self.offline = common.getboolean("offline", False)
         self.nexus_host_port = common.getint("nexus_host_port", 8081)
         self.mine_names = common.get("projects", "").split()
+        self.ldap_groups = common.get("ldap_groups", "").split()
 
     def set_offline_urls(self) -> None:
         self.central_url = self.offline_url
@@ -250,19 +250,23 @@ class Installer:
             self.project_root_dir, "apache_mine.conf.in"
         )
         mine_configs = StringIO()
+        group_indent = " " * 16
         with open(apache_mine_conf_template) as mine_conf_in:
             bluegenes_host_port = self.first_bluegenes_host_port
             for mine_name in self.mine_names:
                 mine_conf_in.seek(0)
-                ldap_group = self.ldap_group.replace(
-                    "@@group_name@@", mine_name
-                )
+                ldap_group_lines = [
+                    f"Require ldap-group {g}".replace(
+                        "@@group_name@@", mine_name
+                    )
+                    for g in self.ldap_groups
+                ]
                 replacement_dict = {
                     "mine_name": mine_name,
                     "bluegenes_host_port": bluegenes_host_port,
                     "ldap_url": self.ldap_url,
                     "ldap_bind_dn": self.ldap_bind_dn,
-                    "ldap_group": ldap_group,
+                    "ldap_groups": f"\n{group_indent}".join(ldap_group_lines),
                     "bitfount_ip": self.bitfount_ip,
                 }
                 self.search_replace_stream(
