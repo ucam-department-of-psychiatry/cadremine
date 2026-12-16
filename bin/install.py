@@ -114,11 +114,13 @@ class Installer:
         self.nexus_host_port: int
         self.omop_data_dir: str
         self.omop_schema_file: str
-        self.postgres_host_port: int = 5432
+        self.postgres_host_port: int
         self.server_name: str
         self.ssl_cert_name: str
+        self.solr_host_port: int
         self.superuser_account: str
         self.superuser_initial_password: str
+        self.tomcat_host_port: int
         self.webapp_baseurl: str
 
         self.first_bluegenes_host_port = 55000
@@ -233,6 +235,9 @@ class Installer:
         self.debug = common.getboolean("debug", False)
         self.offline = common.getboolean("offline", False)
         self.nexus_host_port = common.getint("nexus_host_port", 8081)
+        self.postgres_host_port = common.getint("postgres_host_port", 5432)
+        self.solr_host_port = common.getint("solr_host_port", 8987)
+        self.tomcat_host_port = common.getint("tomcat_host_port", 8080)
         self.mine_names = common.get("projects", "").split()
         self.ldap_groups = common.get("ldap_groups", "").split()
 
@@ -287,11 +292,20 @@ class Installer:
         )
 
     def set_environment_variables(self) -> None:
+        nexus_host_port = f"127.0.0.1:{self.nexus_host_port}"
+        postgres_host_port = f"127.0.0.1:{self.postgres_host_port}"
+        solr_host_port = f"127.0.0.1:{self.solr_host_port}"
+        tomcat_host_port = f"127.0.0.1:{self.tomcat_host_port}"
+
         os.environ.update(
             MINE_NAMES=" ".join(self.mine_names),
+            NEXUS_HOST_PORT=nexus_host_port,
+            POSTGRES_HOST_PORT=postgres_host_port,
             PSQL_HOST=self.psql_host,
             PSQL_PWD=self.psql_pass,
             PSQL_USER=self.psql_user,
+            SOLR_HOST_PORT=solr_host_port,
+            TOMCAT_HOST_PORT=tomcat_host_port,
         )
 
     def check_java_version(self) -> None:
@@ -386,7 +400,14 @@ class Installer:
 
         while time.time() - start_time < timeout_s:
             returned_value = self.run_with_env(
-                ["pg_isready", "-h", "127.0.0.1"], check=False
+                [
+                    "pg_isready",
+                    "-h",
+                    "127.0.0.1",
+                    "-p",
+                    str(self.postgres_host_port),
+                ],
+                check=False,
             )
             if returned_value.returncode == 0:
                 return
@@ -476,7 +497,15 @@ class Installer:
         if postgres_args is None:
             postgres_args = []
 
-        args = [command, "-h", self.psql_host, "-U", self.psql_user]
+        args = [
+            command,
+            "-h",
+            self.psql_host,
+            "-U",
+            self.psql_user,
+            "-p",
+            str(self.postgres_host_port),
+        ]
 
         return self.run_with_env(
             args + postgres_args, stdout=stdout, stderr=stderr, check=check
@@ -518,7 +547,9 @@ class Installer:
             self.get_common_enviroment_properties_replacement_dict(mine_name)
         )
 
-        replacement_dict.update(im_server_name="localhost")
+        replacement_dict.update(
+            im_server_name="localhost", im_port=self.postgres_host_port
+        )
 
         self.replace_all_properties(
             "cadremine.properties.in",
@@ -530,7 +561,7 @@ class Installer:
         replacement_dict = (
             self.get_common_enviroment_properties_replacement_dict(mine_name)
         )
-        replacement_dict.update(im_server_name="postgres")
+        replacement_dict.update(im_server_name="postgres", im_port="5432")
 
         self.replace_all_properties(
             "cadremine.properties.in",
