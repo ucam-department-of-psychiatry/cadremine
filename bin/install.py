@@ -648,7 +648,7 @@ i.am.a.dev=true
     def copy_m2_settings(self) -> None:
         m2_dir = os.path.join(Path.home(), ".m2")
         Path(m2_dir).mkdir(parents=True, exist_ok=True)
-        shutil.copy(self.m2_settings_xml, m2_dir)
+        shutil.copyfile(self.m2_settings_xml, m2_dir)
 
     def copy_gradle_zip(self, project_dir: str) -> None:
         if not os.path.exists(self.gradle_dir):
@@ -665,7 +665,7 @@ i.am.a.dev=true
 
         gradle_wrapper_dir = os.path.join(project_dir, "gradle", "wrapper")
 
-        shutil.copy(zip_path, gradle_wrapper_dir)
+        shutil.copyfile(zip_path, gradle_wrapper_dir)
 
     def install_intermine(self) -> None:
         install_args = [
