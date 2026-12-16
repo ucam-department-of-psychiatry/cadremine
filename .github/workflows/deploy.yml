@@ -57,7 +57,7 @@ jobs:
               uses: actions/checkout@v6
               with:
                   repository: "intermine/intermine"
-                  ref: "items-xml-export-dev"
+                  ref: "cadre-dev"
                   path: "intermine"
 
             - name: Checkout bluegenes
@@ -71,7 +71,7 @@ jobs:
               uses: actions/checkout@v6
               with:
                   repository: "ucam-department-of-psychiatry/im-tables-3"
-                  ref: "items-xml-option"
+                  ref: "dev"
                   path: "im-tables-3"
 
             - name: Checkout CommonDataModel
