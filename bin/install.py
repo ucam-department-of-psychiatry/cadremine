@@ -648,7 +648,11 @@ i.am.a.dev=true
     def copy_m2_settings(self) -> None:
         m2_dir = os.path.join(Path.home(), ".m2")
         Path(m2_dir).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(self.m2_settings_xml, m2_dir)
+
+        dest_file = os.path.join(
+            m2_dir, os.path.basename(self.m2_settings_xml)
+        )
+        shutil.copyfile(self.m2_settings_xml, dest_file)
 
     def copy_gradle_zip(self, project_dir: str) -> None:
         if not os.path.exists(self.gradle_dir):
@@ -663,9 +667,10 @@ i.am.a.dev=true
             print(f"Could not find Gradle zip file in {self.gradle_dir}")
             sys.exit(EXIT_FAILURE)
 
-        gradle_wrapper_dir = os.path.join(project_dir, "gradle", "wrapper")
-
-        shutil.copyfile(zip_path, gradle_wrapper_dir)
+        dest_file = os.path.join(
+            project_dir, "gradle", "wrapper", os.path.basename(zip_path)
+        )
+        shutil.copyfile(zip_path, dest_file)
 
     def install_intermine(self) -> None:
         install_args = [
