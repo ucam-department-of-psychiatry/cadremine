@@ -50,6 +50,7 @@ class Initialiser:
             "maven-plugins", "https://plugins.gradle.org/m2/"
         )
         self.add_repositories_to_group()
+        self.wait_for_startup_message()
 
     def get_admin_user_password(self) -> str:
         password_file = "/nexus-data/admin.password"
@@ -163,6 +164,25 @@ class Initialiser:
             auth=(self.admin_user, self.admin_user_password),
         )
         response.raise_for_status()
+
+    def wait_for_startup_message(self) -> None:
+        logs = ""
+
+        timeout_s = 500
+        sleep_s = 1
+
+        start_time = time.time()
+
+        while time.time() - start_time < timeout_s:
+            logs = self.docker.compose.logs("nexus")
+            if "Started Sonatype Nexus COMMUNITY" in logs:
+                return
+
+            time.sleep(sleep_s)
+            sleep_s *= 2
+
+        log.error(logs)
+        raise TimeoutError("Gave up waiting for Nexus to start up.")
 
 
 def main() -> None:
