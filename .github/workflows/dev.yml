@@ -61,7 +61,7 @@ jobs:
               uses: actions/checkout@v6
               with:
                   repository: "ucam-department-of-psychiatry/im-tables-3"
-                  ref: "dev"
+                  ref: "v0.16.0-dev"
                   path: "im-tables-3"
 
             - name: Checkout CommonDataModel
